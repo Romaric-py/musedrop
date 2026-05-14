@@ -1,0 +1,12 @@
+backend/.venv
+frontend/node_modules
+frontend/.vite
+dist
+.env
+.idea
+.vscode
+*.pyc
+__pycache__
+venv
+*.egg-info
+

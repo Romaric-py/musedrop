@@ -1,0 +1,17 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "aiofiles>=23.2.1",
+    "cachetools>=7.1.1",
+    "fastapi>=0.136.1",
+    "pydantic>=2.13.4",
+    "python-multipart>=0.0.28",
+    "rich>=15.0.0",
+    "shazamio>=0.8.1",
+    "uvicorn>=0.47.0",
+    "yt-dlp>=2026.3.17",
+]
