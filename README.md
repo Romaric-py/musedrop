@@ -34,6 +34,24 @@ docker run -d --name musedrop_server -p 8000:8000 --restart unless-stopped mused
 
 The application will be available at `http://localhost:8000`.
 
+## Maintenance & Troubleshooting
+
+### Keeping `yt-dlp` Up to Date
+YouTube frequently changes its internal APIs, which can temporarily break `yt-dlp` (causing errors like "Unable to extract video data" or failed downloads). 
+
+When this happens, you just need to force Docker to pull the latest version of `yt-dlp` by rebuilding the image without cache:
+
+```bash
+# 1. Rebuild the image from scratch (this forces uv to fetch the latest yt-dlp)
+docker build --no-cache -t musedrop .
+
+# 2. Stop and remove the old container
+docker rm -f musedrop_server
+
+# 3. Restart the server
+docker run -d --name musedrop_server -p 8000:8000 --restart unless-stopped musedrop
+```
+
 ## Project Structure
 
 - `/frontend/`: Contains the React/Vite application. See [Frontend README](./frontend/README.md) for local development instructions.
