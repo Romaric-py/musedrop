@@ -237,18 +237,18 @@ export default function App() {
               <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Résultats de recherche</h3>
               {results.map((item) => (
                 <Card key={item.id} className="bg-background/40 hover:bg-background/60 transition-colors border-white/5 overflow-hidden flex flex-row items-center p-2 sm:p-3 pr-2 sm:pr-4 gap-3 sm:gap-4">
-                  <div className="relative w-24 h-16 sm:w-32 sm:h-20 shrink-0 bg-black/20 rounded overflow-hidden">
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="relative w-24 h-16 sm:w-32 sm:h-20 shrink-0 bg-black/20 rounded overflow-hidden block group">
                     {item.thumbnail_url ? (
-                      <img src={item.thumbnail_url} alt={item.title} className="object-cover w-full h-full" />
+                      <img src={item.thumbnail_url} alt={item.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center"><Music className="opacity-20 w-6 h-6" /></div>
                     )}
                     {item.duration && (
-                      <div className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] sm:text-[10px] px-1 rounded">
+                      <div className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] sm:text-[10px] px-1 rounded pointer-events-none">
                         {Math.floor(item.duration / 60)}:{(item.duration % 60).toString().padStart(2, '0')}
                       </div>
                     )}
-                  </div>
+                  </a>
                   
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-sm sm:text-base truncate">{item.title}</h4>
@@ -265,11 +265,8 @@ export default function App() {
                   </div>
 
                   <DropdownMenu>
-                    {/* @ts-ignore */}
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="shrink-0">
-                        <MoreVertical className="w-5 h-5" />
-                      </Button>
+                    <DropdownMenuTrigger className="shrink-0 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 w-9 border-0 bg-transparent cursor-pointer">
+                      <MoreVertical className="w-5 h-5" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48 bg-popover/95 backdrop-blur-xl">
                       <DropdownMenuItem onClick={() => handleCopyLink(item.url)} className="cursor-pointer">
