@@ -367,6 +367,7 @@ export default function App() {
       <p className="mt-8 text-[10px] text-muted-foreground/40 max-w-2xl text-center leading-relaxed">
         Note : Pour des raisons de politiques commerciales ou de sécurité de YouTube, certains formats haute résolution peuvent être restreints. 
         Le format 360p est généralement le standard disponible pour garantir une extraction stable et rapide.
+        Eviter au maximum le format marqué avec "(⭐)" car il n'est pas stable.
       </p>
 
       {/* Formats Dialog */}
