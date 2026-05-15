@@ -3,6 +3,7 @@ import yt_dlp
 from typing import List, Dict, Any
 from rich import print
 from cachetools import cached, TTLCache
+from urllib.parse import unquote
 
 import os
 
@@ -13,8 +14,7 @@ class YTDLPService:
             'quiet': True,
             'extract_flat': True,
             'noplaylist': True,
-            'remote_components': ['ejs:github', 'ejs:npm'],
-            'extractor_args': {'youtube': ['player_client=tv,web']}
+            'remote_components': ['ejs:github', 'ejs:npm']
         }
         if os.path.exists('cookies.txt'):
             print("Using cookies.txt for authentication")
@@ -54,13 +54,12 @@ class YTDLPService:
                 })
             return results
 
-    @cached(cache=TTLCache(maxsize=100, ttl=3600))
     def get_formats(self, url: str) -> Dict[str, Any]:
+        """Retourner tous les formats vidéo et audio disponibles"""
         ydl_opts = {
             'quiet': True, 
             'noplaylist': True,
-            'remote_components': ['ejs:github', 'ejs:npm'],
-            'extractor_args': {'youtube': ['player_client=tv,web']}
+            'remote_components': ['ejs:github', 'ejs:npm']
         }
         if os.path.exists('cookies.txt'):
             ydl_opts['cookiefile'] = 'cookies.txt'
@@ -68,15 +67,13 @@ class YTDLPService:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = []
+            
             for f in info.get('formats', []):
+                # Exclure les formats spéciaux
                 if f.get('ext') == 'mhtml' or 'storyboard' in str(f.get('format_note', '')).lower():
                     continue
                 
-                # Exclure les formats vidéo qui n'ont pas de piste audio
-                if str(f.get('acodec', 'none')).lower() == 'none':
-                    continue
-                
-                # Exclure les flux HLS (playlists) car impossible à streamer en direct (donne 0 octet)
+                # Exclure les flux HLS
                 if 'm3u8' in str(f.get('protocol', '')).lower():
                     continue
 
@@ -84,29 +81,131 @@ class YTDLPService:
                 res = f.get('resolution')
                 if not res and f.get('width') and f.get('height'):
                     res = f"{f['width']}x{f['height']}"
-                    
+                
+                # Déterminer le type (vidéo, audio, ou vidéo+audio)
+                has_video = str(f.get('vcodec', 'none')).lower() != 'none'
+                has_audio = str(f.get('acodec', 'none')).lower() != 'none'
+                
+                if has_video and has_audio:
+                    format_type = "Vidéo + Audio"
+                elif has_video:
+                    format_type = "Vidéo seule"
+                elif has_audio:
+                    format_type = "Audio seul"
+                else:
+                    continue
+                
+                filesize = f.get('filesize') or f.get('filesize_approx')
+                
+                # Format la taille en MB
+                filesize_str = ""
+                if filesize:
+                    filesize_mb = filesize / (1024 * 1024)
+                    filesize_str = f"{filesize_mb:.1f} MB"
+                
                 formats.append({
                     'format_id': f.get('format_id'),
                     'ext': f.get('ext'),
-                    'resolution': res,
-                    'filesize': f.get('filesize') or f.get('filesize_approx'),
+                    'resolution': res or 'N/A',
+                    'filesize': filesize,
+                    'filesize_str': filesize_str,
+                    'type': format_type,
+                    'fps': f.get('fps'),
+                    'vcodec': f.get('vcodec'),
+                    'acodec': f.get('acodec'),
                     'note': f.get('format_note')
                 })
             
+            # Trier par résolution (vidéos d'abord, puis par résolution décroissante)
+            def sort_key(fmt):
+                # Priorité: vidéo+audio > vidéo > audio
+                type_priority = {'Vidéo + Audio': 0, 'Vidéo seule': 1, 'Audio seul': 2}
+                priority = type_priority.get(fmt['type'], 3)
+                
+                # Résolution en hauteur
+                res = fmt['resolution']
+                height = 0
+                if isinstance(res, str) and 'x' in res:
+                    try:
+                        height = int(res.split('x')[1])
+                    except:
+                        pass
+                
+                return (priority, -height)
+            
+            formats.sort(key=sort_key)
+            
+            # ✅ Ajouter les formats de combinaison (bv+ba)
+            # Chercher les meilleurs vidéo et audio
+            best_videos = [f for f in formats if 'Vidéo' in f['type'] and f['type'] != 'Audio seul']
+            best_audios = [f for f in formats if 'Audio' in f['type']]
+            
+            combined_formats = [
+                {
+                    'format_id': 'bv+ba/b',
+                    'ext': 'mkv',
+                    'resolution': 'Meilleure',
+                    'filesize': None,
+                    'filesize_str': 'Variable',
+                    'type': 'Vidéo + Audio',
+                    'fps': None,
+                    'vcodec': 'auto',
+                    'acodec': 'auto',
+                    'note': '⭐ Meilleure qualité vidéo + meilleur audio (peut être lent)'
+                }
+            ]
+            
+            # Ajouter des présets courants
+            if best_videos:
+                combined_formats.append({
+                    'format_id': 'best[height<=720]/bv+ba/b',
+                    'ext': 'mkv',
+                    'resolution': 'Jusqu\'à 720p',
+                    'filesize': None,
+                    'filesize_str': 'Variable',
+                    'type': 'Vidéo + Audio',
+                    'fps': None,
+                    'vcodec': 'auto',
+                    'acodec': 'auto',
+                    'note': 'Vidéo jusqu\'à 720p + meilleur audio (équilibre qualité/vitesse)'
+                })
+                
+                combined_formats.append({
+                    'format_id': 'best[height<=480]/bv+ba/b',
+                    'ext': 'mkv',
+                    'resolution': 'Jusqu\'à 480p',
+                    'filesize': None,
+                    'filesize_str': 'Variable',
+                    'type': 'Vidéo + Audio',
+                    'fps': None,
+                    'vcodec': 'auto',
+                    'acodec': 'auto',
+                    'note': 'Vidéo jusqu\'à 480p + meilleur audio (téléchargement rapide)'
+                })
+            
+            # Mettre les formats combinés en premier
+            all_formats = combined_formats + formats
+            
             return {
                 "title": info.get('title', 'Unknown Title'),
-                "formats": formats
+                "formats": all_formats
             }
 
     async def stream_download(self, url: str, format_id: str):
+        """Télécharger la vidéo avec le format spécifié"""
+        # ✅ Décoder l'URL (convertir %2B en +, etc.)
+        format_id = unquote(format_id)
+        
+        print(f"\n📥 Téléchargement: {url}")
+        print(f"   Format: {format_id}")
+        
         cmd = [
             "yt-dlp",
-            "--extractor-args", "youtube:player_client=tv,web",
             "--remote-components", "ejs:github",
             "--remote-components", "ejs:npm",
             "-f", format_id,
-            "-o", "-",
-            "--quiet"
+            "--concurrent-fragments", "4",  # ✅ Paralléliser le téléchargement
+            "-o", "-"
         ]
         
         if os.path.exists('cookies.txt'):
@@ -117,7 +216,7 @@ class YTDLPService:
         process = await asyncio.create_subprocess_exec(
             *cmd,
             stdout=asyncio.subprocess.PIPE,
-            stderr=None
+            stderr=asyncio.subprocess.PIPE
         )
         
         try:
