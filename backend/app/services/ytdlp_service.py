@@ -14,7 +14,7 @@ class YTDLPService:
             'extract_flat': True,
             'noplaylist': True,
             'remote_components': ['ejs:github', 'ejs:npm'],
-            'extractor_args': {'youtube': ['player_client=ios,android,web']}
+            'extractor_args': {'youtube': ['player_client=tv,web']}
         }
         if os.path.exists('cookies.txt'):
             print("Using cookies.txt for authentication")
@@ -60,7 +60,7 @@ class YTDLPService:
             'quiet': True, 
             'noplaylist': True,
             'remote_components': ['ejs:github', 'ejs:npm'],
-            'extractor_args': {'youtube': ['player_client=ios,android,web']}
+            'extractor_args': {'youtube': ['player_client=tv,web']}
         }
         if os.path.exists('cookies.txt'):
             ydl_opts['cookiefile'] = 'cookies.txt'
@@ -92,7 +92,7 @@ class YTDLPService:
     async def stream_download(self, url: str, format_id: str):
         cmd = [
             "yt-dlp",
-            "--extractor-args", "youtube:player_client=ios,android,web",
+            "--extractor-args", "youtube:player_client=tv,web",
             "--remote-components", "ejs:github",
             "--remote-components", "ejs:npm",
             "-f", format_id,
