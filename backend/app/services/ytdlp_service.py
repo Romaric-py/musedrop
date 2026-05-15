@@ -13,6 +13,7 @@ class YTDLPService:
             'quiet': True,
             'extract_flat': True,
             'noplaylist': True,
+            'remote_components': ['ejs:github', 'ejs:npm'],
             'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
         if os.path.exists('cookies.txt'):
@@ -58,6 +59,7 @@ class YTDLPService:
         ydl_opts = {
             'quiet': True, 
             'noplaylist': True,
+            'remote_components': ['ejs:github', 'ejs:npm'],
             'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
         if os.path.exists('cookies.txt'):
@@ -91,6 +93,8 @@ class YTDLPService:
         cmd = [
             "yt-dlp",
             "--extractor-args", "youtube:player_client=ios,android,web",
+            "--remote-components", "ejs:github",
+            "--remote-components", "ejs:npm",
             "-f", format_id,
             "-o", "-",
             "--quiet"
