@@ -143,23 +143,36 @@ class YTDLPService:
             best_videos = [f for f in formats if 'Vidéo' in f['type'] and f['type'] != 'Audio seul']
             best_audios = [f for f in formats if 'Audio' in f['type']]
             
-            combined_formats = [
-                {
-                    'format_id': 'bv+ba/b',
-                    'ext': 'webm',
-                    'resolution': 'Meilleure',
+            # combined_formats = [
+            #     {
+            #         'format_id': 'bv+ba/b',
+            #         'ext': 'webm',
+            #         'resolution': 'Meilleure',
+            #         'filesize': None,
+            #         'filesize_str': 'Variable',
+            #         'type': 'Vidéo + Audio',
+            #         'fps': None,
+            #         'vcodec': 'auto',
+            #         'acodec': 'auto',
+            #         'note': '⭐ Meilleure qualité vidéo + meilleur audio (peut être lent)'
+            #     }
+            # ]
+            combined_formats = []
+            
+            # Ajouter des présets courants
+            if best_videos:
+                combined_formats.append({
+                    'format_id': 'bestvideo[height<=1080]+bestaudio/best[height<=1080]/best',
+                    'ext': 'mp4',
+                    'resolution': '1080p Full HD',
                     'filesize': None,
                     'filesize_str': 'Variable',
                     'type': 'Vidéo + Audio',
                     'fps': None,
                     'vcodec': 'auto',
                     'acodec': 'auto',
-                    'note': '⭐ Meilleure qualité vidéo + meilleur audio (peut être lent)'
-                }
-            ]
-            
-            # Ajouter des présets courants
-            if best_videos:
+                    'note': '⭐ Haute définition 1080p (nécessite souvent un muxing)'
+                })
                 combined_formats.append({
                     'format_id': 'best[height<=720]/bv+ba/b',
                     'ext': 'mp4',
