@@ -71,6 +71,15 @@ class YTDLPService:
             for f in info.get('formats', []):
                 if f.get('ext') == 'mhtml' or 'storyboard' in str(f.get('format_note', '')).lower():
                     continue
+                
+                # Exclure les formats vidéo qui n'ont pas de piste audio
+                if str(f.get('acodec', 'none')).lower() == 'none':
+                    continue
+                
+                # Exclure les flux HLS (playlists) car impossible à streamer en direct (donne 0 octet)
+                if 'm3u8' in str(f.get('protocol', '')).lower():
+                    continue
+
                 # Format resolution if available
                 res = f.get('resolution')
                 if not res and f.get('width') and f.get('height'):
