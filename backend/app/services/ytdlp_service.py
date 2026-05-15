@@ -86,10 +86,12 @@ class YTDLPService:
                 has_video = str(f.get('vcodec', 'none')).lower() != 'none'
                 has_audio = str(f.get('acodec', 'none')).lower() != 'none'
                 
+                # ✅ Exclure les vidéos sans audio
+                if has_video and not has_audio:
+                    continue
+                
                 if has_video and has_audio:
                     format_type = "Vidéo + Audio"
-                elif has_video:
-                    format_type = "Vidéo seule"
                 elif has_audio:
                     format_type = "Audio seul"
                 else:
