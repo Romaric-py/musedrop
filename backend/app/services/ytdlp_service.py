@@ -108,7 +108,7 @@ class YTDLPService:
         process = await asyncio.create_subprocess_exec(
             *cmd,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
+            stderr=None
         )
         
         try:
