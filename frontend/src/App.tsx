@@ -140,7 +140,7 @@ export default function App() {
     toast("Le téléchargement commence...");
     try {
       await api.downloadFile(selectedResult.url, selectedFormatId);
-      toast.success("Téléchargement terminé !");
+      toast.success("Téléchargement en cours ...");
       setIsDialogOpen(false);
     } catch (error) {
       toast.error("Erreur lors du téléchargement.");
