@@ -4,6 +4,8 @@ from typing import List, Dict, Any
 from rich import print
 from cachetools import cached, TTLCache
 
+import os
+
 class YTDLPService:
     @cached(cache=TTLCache(maxsize=100, ttl=3600))
     def search(self, query: str, max_results: int = 5) -> List[Dict[str, Any]]:
@@ -13,6 +15,9 @@ class YTDLPService:
             'noplaylist': True,
             'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
+        if os.path.exists('cookies.txt'):
+            ydl_opts['cookiefile'] = 'cookies.txt'
+            
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             print(f"Received query: {query}")
             if query.startswith('http://') or query.startswith('https://'):
@@ -54,6 +59,9 @@ class YTDLPService:
             'noplaylist': True,
             'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
+        if os.path.exists('cookies.txt'):
+            ydl_opts['cookiefile'] = 'cookies.txt'
+            
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = []
@@ -84,9 +92,13 @@ class YTDLPService:
             "--extractor-args", "youtube:player_client=ios,android,web",
             "-f", format_id,
             "-o", "-",
-            "--quiet",
-            url
+            "--quiet"
         ]
+        
+        if os.path.exists('cookies.txt'):
+            cmd.extend(["--cookies", "cookies.txt"])
+            
+        cmd.append(url)
         
         process = await asyncio.create_subprocess_exec(
             *cmd,
