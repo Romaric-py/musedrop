@@ -11,7 +11,7 @@ class YTDLPService:
             'quiet': True,
             'extract_flat': True,
             'noplaylist': True,
-            'extractor_args': {'youtube': ['player_client=android']}
+            'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             print(f"Received query: {query}")
@@ -52,7 +52,7 @@ class YTDLPService:
         ydl_opts = {
             'quiet': True, 
             'noplaylist': True,
-            'extractor_args': {'youtube': ['player_client=android']}
+            'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -81,7 +81,7 @@ class YTDLPService:
     async def stream_download(self, url: str, format_id: str):
         cmd = [
             "yt-dlp",
-            "--extractor-args", "youtube:player_client=android",
+            "--extractor-args", "youtube:player_client=ios,android,web",
             "-f", format_id,
             "-o", "-",
             "--quiet",

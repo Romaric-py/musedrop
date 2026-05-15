@@ -18,12 +18,16 @@ RUN pnpm build
 # Stage 2: Build the Python backend and serve
 FROM python:3.10-slim
 
-# Install system dependencies (ffmpeg is strictly required for audio processing, nodejs for yt-dlp JS runtime)
+# Install system dependencies (ffmpeg is strictly required for audio processing, unzip/curl for uv/deno)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
-    nodejs \
+    unzip \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Deno (preferred JS runtime for yt-dlp to solve bot challenges)
+RUN curl -fsSL https://deno.land/install.sh | sh
+ENV PATH="/root/.deno/bin:${PATH}"
 
 # Install uv for extremely fast Python dependency management
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
