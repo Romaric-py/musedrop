@@ -30,7 +30,7 @@ export default function App() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoadingFormats, setIsLoadingFormats] = useState(false);
   const [formats, setFormats] = useState<FormatItem[]>([]);
-  const [formatFilter, setFormatFilter] = useState<"audio" | "video" | "both">("both");
+  const [formatFilter, setFormatFilter] = useState<"audio" | "video" | "both">("video");  // video by default 
   const [selectedFormatId, setSelectedFormatId] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -149,13 +149,23 @@ export default function App() {
     }
   };
 
-  const filteredFormats = formats.filter(f => {
-    const isAudio = f.ext === 'm4a' || f.ext === 'mp3' || f.resolution === 'audio only' || !f.resolution;
-    const isVideo = !isAudio;
-    if (formatFilter === "audio") return isAudio;
-    if (formatFilter === "video") return isVideo;
-    return true;
-  });
+  const filteredFormats = formats
+    .filter(f => {
+      const isAudio = f.type === 'Audio seul' || f.resolution === 'audio only';
+      const isVideo = !isAudio;
+      if (formatFilter === "audio") return isAudio;
+      if (formatFilter === "video") return isVideo;
+      return true;
+    })
+    .sort((a, b) => {
+      // Priorité aux formats natifs (pas de fusion bv+ba)
+      const isAFusion = a.format_id.includes('+') || a.format_id.includes('best');
+      const isBFusion = b.format_id.includes('+') || b.format_id.includes('best');
+      
+      if (!isAFusion && isBFusion) return -1;
+      if (isAFusion && !isBFusion) return 1;
+      return 0;
+    });
 
   return (
     <div className="min-h-screen bg-background text-foreground bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-background to-background flex flex-col items-center p-4 sm:p-8 font-sans">

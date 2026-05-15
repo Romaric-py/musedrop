@@ -54,6 +54,7 @@ class YTDLPService:
                 })
             return results
 
+    @cached(cache=TTLCache(maxsize=100, ttl=3600))
     def get_formats(self, url: str) -> Dict[str, Any]:
         """Retourner tous les formats vidéo et audio disponibles"""
         ydl_opts = {
@@ -145,7 +146,7 @@ class YTDLPService:
             combined_formats = [
                 {
                     'format_id': 'bv+ba/b',
-                    'ext': 'mkv',
+                    'ext': 'webm',
                     'resolution': 'Meilleure',
                     'filesize': None,
                     'filesize_str': 'Variable',
@@ -161,7 +162,7 @@ class YTDLPService:
             if best_videos:
                 combined_formats.append({
                     'format_id': 'best[height<=720]/bv+ba/b',
-                    'ext': 'mkv',
+                    'ext': 'mp4',
                     'resolution': 'Jusqu\'à 720p',
                     'filesize': None,
                     'filesize_str': 'Variable',
@@ -174,7 +175,7 @@ class YTDLPService:
                 
                 combined_formats.append({
                     'format_id': 'best[height<=480]/bv+ba/b',
-                    'ext': 'mkv',
+                    'ext': 'mp4',
                     'resolution': 'Jusqu\'à 480p',
                     'filesize': None,
                     'filesize_str': 'Variable',
