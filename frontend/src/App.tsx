@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, UploadCloud, MoreVertical, Copy, Download, Loader2, Music, Video } from "lucide-react";
+import { Search, UploadCloud, MoreVertical, Copy, Download, Loader2, Music, Video, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -12,13 +12,14 @@ import { Label } from "@/components/ui/label";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { api } from "@/api";
-import type { SearchResultItem, FormatItem } from "@/api";
+import type { SearchResultItem, FormatItem, IdentifyResponse } from "@/api";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<SearchResultItem[]>([]);
+  const [identifiedSong, setIdentifiedSong] = useState<IdentifyResponse | null>(null);
   
   // File Upload State
   const [isUploading, setIsUploading] = useState(false);
@@ -73,6 +74,7 @@ export default function App() {
     e?.preventDefault();
     if (!searchQuery.trim()) return;
 
+    setIdentifiedSong(null);
     const url = new URL(window.location.href);
     url.searchParams.set("q", searchQuery);
     window.history.pushState({}, "", url);
@@ -86,8 +88,10 @@ export default function App() {
 
     setIsUploading(true);
     setResults([]);
+    setIdentifiedSong(null);
     try {
       const data = await api.identify(file);
+      setIdentifiedSong(data);
       toast.success(`Identifié : ${data.title} - ${data.artist}`);
       // Launch search automatically with Title + Artist
       const query = `${data.title} ${data.artist}`;
@@ -220,6 +224,67 @@ export default function App() {
 
         {/* Bottom Section: Results */}
         <div className="p-6 min-h-[400px]">
+          {identifiedSong && (
+            <Card className="mb-8 bg-indigo-500/10 border-indigo-500/30 p-6 flex flex-col sm:flex-row gap-6 items-center animate-in fade-in slide-in-from-top-4 duration-500 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-2 z-10">
+                 <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-white/10" onClick={() => setIdentifiedSong(null)}>
+                   <X className="w-4 h-4" />
+                 </Button>
+              </div>
+              
+              {identifiedSong.thumbnail_url && (
+                <div className="relative w-full sm:w-48 aspect-square shrink-0">
+                  <img 
+                    src={identifiedSong.thumbnail_url} 
+                    className="w-full h-full rounded-xl object-cover shadow-2xl border border-white/10" 
+                    alt="Pochette"
+                  />
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                </div>
+              )}
+              
+              <div className="flex-1 min-w-0 text-center sm:text-left flex flex-col justify-center">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
+                  <span className="px-2.5 py-1 bg-indigo-500 text-[10px] font-bold text-white uppercase tracking-widest rounded-full shadow-lg shadow-indigo-500/20">
+                    Musique identifiée
+                  </span>
+                  {identifiedSong.confidence && identifiedSong.confidence > 0.8 && (
+                    <span className="text-[10px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-full border border-emerald-500/20">
+                      Identification précise
+                    </span>
+                  )}
+                </div>
+                
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-1 truncate">
+                  {identifiedSong.title}
+                </h3>
+                <p className="text-xl text-muted-foreground font-medium truncate">
+                  {identifiedSong.artist}
+                </p>
+                
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-4 text-sm text-muted-foreground/70">
+                  {identifiedSong.year && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1 h-1 rounded-full bg-white/20" />
+                      <span>{identifiedSong.year}</span>
+                    </div>
+                  )}
+                  {identifiedSong.youtube_url && (
+                    <a 
+                      href={identifiedSong.youtube_url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1.5"
+                    >
+                      <Video className="w-4 h-4" />
+                      Voir sur YouTube
+                    </a>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
+
           {isSearching ? (
             <div className="space-y-4">
               {[1, 2, 3].map(i => (
@@ -234,7 +299,7 @@ export default function App() {
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Résultats de recherche</h3>
+              <h3 className="text-lg font-semibold mb-4 text-muted-foreground text-left">Résultats de recherche</h3>
               {results.map((item) => (
                 <Card key={item.id} className="bg-background/40 hover:bg-background/60 transition-colors border-white/5 overflow-hidden flex flex-row items-center p-2 sm:p-3 pr-2 sm:pr-4 gap-3 sm:gap-4">
                   <a href={item.url} target="_blank" rel="noopener noreferrer" className="relative w-24 h-16 sm:w-32 sm:h-20 shrink-0 bg-black/20 rounded overflow-hidden block group">
@@ -250,7 +315,7 @@ export default function App() {
                     )}
                   </a>
                   
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 text-left">
                     <h4 className="font-medium text-sm sm:text-base truncate">{item.title}</h4>
                     <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground mt-1">
                       {item.url.includes('youtube.com') && <Video className="w-3 h-3 sm:w-4 sm:h-4 text-red-500 shrink-0" />}
@@ -289,6 +354,11 @@ export default function App() {
         </div>
       </Card>
 
+      <p className="mt-8 text-[10px] text-muted-foreground/40 max-w-2xl text-center leading-relaxed">
+        Note : Pour des raisons de politiques commerciales ou de sécurité de YouTube, certains formats haute résolution peuvent être restreints. 
+        Le format 360p est généralement le standard disponible pour garantir une extraction stable et rapide.
+      </p>
+
       {/* Formats Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-xl w-[95vw] bg-background/95 backdrop-blur-2xl border-white/10 p-6">
@@ -306,7 +376,7 @@ export default function App() {
             <div className="space-y-6 py-4">
               {/* Filter Radio Group */}
               <fieldset className="p-4 border border-white/10 rounded-lg bg-black/5">
-                <legend className="px-2 text-sm font-medium text-muted-foreground">Type de fichier</legend>
+                <legend className="px-2 text-sm font-medium text-muted-foreground text-left">Type de fichier</legend>
                 <RadioGroup 
                   value={formatFilter} 
                   onValueChange={(val) => setFormatFilter(val as any)}
