@@ -18,10 +18,11 @@ RUN pnpm build
 # Stage 2: Build the Python backend and serve
 FROM python:3.10-slim
 
-# Install system dependencies (ffmpeg is strictly required for audio processing)
+# Install system dependencies (ffmpeg is strictly required for audio processing, nodejs for yt-dlp JS runtime)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
+    nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv for extremely fast Python dependency management

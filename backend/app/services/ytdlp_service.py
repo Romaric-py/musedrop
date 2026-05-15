@@ -11,6 +11,7 @@ class YTDLPService:
             'quiet': True,
             'extract_flat': True,
             'noplaylist': True,
+            'extractor_args': {'youtube': ['player_client=android']}
         }
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             print(f"Received query: {query}")
@@ -48,7 +49,11 @@ class YTDLPService:
 
     @cached(cache=TTLCache(maxsize=100, ttl=3600))
     def get_formats(self, url: str) -> Dict[str, Any]:
-        ydl_opts = {'quiet': True, 'noplaylist': True}
+        ydl_opts = {
+            'quiet': True, 
+            'noplaylist': True,
+            'extractor_args': {'youtube': ['player_client=android']}
+        }
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = []
@@ -76,6 +81,7 @@ class YTDLPService:
     async def stream_download(self, url: str, format_id: str):
         cmd = [
             "yt-dlp",
+            "--extractor-args", "youtube:player_client=android",
             "-f", format_id,
             "-o", "-",
             "--quiet",
