@@ -15,6 +15,9 @@ export interface FormatItem {
   ext: string;
   resolution?: string;
   filesize?: number;
+  filesize_str?: string;
+  type?: string;
+  fps?: number;
   note?: string;
 }
 

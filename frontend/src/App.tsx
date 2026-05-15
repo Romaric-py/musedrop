@@ -398,35 +398,67 @@ export default function App() {
               </fieldset>
 
               {/* Formats List */}
-              <div className="max-h-[45vh] overflow-y-auto space-y-2 pr-2">
-                {filteredFormats.map((f) => (
-                  <div 
-                    key={f.format_id}
-                    onClick={() => setSelectedFormatId(f.format_id)}
-                    className={`flex justify-between items-center p-3 rounded-md border cursor-pointer transition-all ${
-                      selectedFormatId === f.format_id 
-                        ? 'border-indigo-500 bg-indigo-500/10' 
-                        : 'border-white/5 bg-background/50 hover:bg-background/80'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1 mr-4 text-left">
-                      <div className="font-medium text-sm flex items-center gap-2">
-                        <span className="uppercase shrink-0">{f.ext}</span>
-                        {f.resolution && f.resolution !== 'audio only' && (
-                          <span className="px-1.5 py-0.5 bg-white/10 text-xs rounded truncate">{f.resolution}</span>
+              <div className="max-h-[45vh] overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+                {filteredFormats.map((f) => {
+                  const isCombined = f.format_id.includes('+') || f.format_id.includes('best');
+                  const isAudio = f.resolution === 'audio only' || f.type === 'Audio seul';
+                  
+                  return (
+                    <div 
+                      key={f.format_id}
+                      onClick={() => setSelectedFormatId(f.format_id)}
+                      className={`group flex items-start gap-4 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                        selectedFormatId === f.format_id 
+                          ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.15)]' 
+                          : 'border-white/5 bg-white/5 hover:bg-white/10 hover:border-white/10'
+                      }`}
+                    >
+                      <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${
+                        selectedFormatId === f.format_id ? 'bg-indigo-500 text-white' : 'bg-white/5 text-muted-foreground'
+                      }`}>
+                        {isAudio ? <Music className="w-5 h-5" /> : <Video className="w-5 h-5" />}
+                      </div>
+
+                      <div className="min-w-0 flex-1 text-left">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="font-bold text-sm tracking-tight uppercase">{f.ext}</span>
+                          {f.resolution && (
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                              isCombined ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/20' : 'bg-white/10 text-muted-foreground'
+                            }`}>
+                              {f.resolution}
+                            </span>
+                          )}
+                          {isCombined && (
+                            <span className="px-2 py-0.5 bg-amber-500/10 text-amber-500 text-[10px] font-bold rounded border border-amber-500/20">
+                              FUSION AUDIO+VIDÉO
+                            </span>
+                          )}
+                        </div>
+                        
+                        {f.note && (
+                          <div className="text-xs text-muted-foreground/80 leading-relaxed group-hover:text-muted-foreground transition-colors">
+                            {f.note}
+                          </div>
                         )}
                       </div>
-                      {f.note && <div className="text-xs text-muted-foreground mt-1 truncate">{f.note}</div>}
+
+                      {(f.filesize || f.filesize_str) && (
+                        <div className="text-right shrink-0">
+                          <div className="text-xs font-bold text-indigo-400/80 mb-1">
+                            {f.filesize_str || `${(f.filesize! / 1024 / 1024).toFixed(1)} MB`}
+                          </div>
+                          {f.fps && <div className="text-[10px] text-muted-foreground/50">{f.fps} FPS</div>}
+                        </div>
+                      )}
                     </div>
-                    {f.filesize && (
-                      <div className="text-sm text-muted-foreground shrink-0 whitespace-nowrap">
-                        {(f.filesize / 1024 / 1024).toFixed(1)} MB
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
                 {filteredFormats.length === 0 && (
-                  <p className="text-center text-muted-foreground py-4">Aucun format ne correspond à ce filtre.</p>
+                  <div className="text-center py-12 bg-white/5 rounded-xl border border-dashed border-white/10">
+                    <Music className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                    <p className="text-muted-foreground">Aucun format ne correspond à ce filtre.</p>
+                  </div>
                 )}
               </div>
             </div>
