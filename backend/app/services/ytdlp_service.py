@@ -16,6 +16,7 @@ class YTDLPService:
             'extractor_args': {'youtube': ['player_client=ios,android,web']}
         }
         if os.path.exists('cookies.txt'):
+            print("Using cookies.txt for authentication")
             ydl_opts['cookiefile'] = 'cookies.txt'
             
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
